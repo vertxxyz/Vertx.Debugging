@@ -77,7 +77,9 @@ namespace Vertx.Debugging
 
 		private CommandBuilder()
 		{
+#if !UNITY_7000_0_OR_NEWER
 			Camera.onPostRender += OnPostRender;
+#endif
 			RenderPipelineManager.endContextRendering += OnEndContextRendering;
 			RenderPipelineManager.beginContextRendering += OnBeginContextRendering;
 			EditorApplication.update = OnUpdate + EditorApplication.update;
@@ -151,6 +153,7 @@ namespace Vertx.Debugging
 			UpdateContext.ForceStateToUpdate();
 		}
 
+#if !UNITY_7000_0_OR_NEWER
 		private void OnPostRender(Camera camera)
 		{
 			RenderingType type = RenderingType.Default;
@@ -187,6 +190,7 @@ namespace Vertx.Debugging
 			ExecuteDrawRenderPass(wrapper, camera);
 			_wrappers.Push(wrapper);
 		}
+#endif
 
 		internal void ExecuteDrawRenderPass(ICommandBuffer commandBuffer, Camera camera)
 		{
