@@ -1,4 +1,5 @@
-name: Sign and release
+name: Sign and release package
+run-name: "Sign and release package for ${{ github.ref_name }}"
 
 on:
   push:
@@ -25,10 +26,10 @@ jobs:
           missing=""
           [ -z "$UPM_SERVICE_ACCOUNT_KEY_ID" ]  && missing="$missing UPM_SERVICE_ACCOUNT_KEY_ID"
           [ -z "$UPM_SERVICE_ACCOUNT_KEY_SECRET" ] && missing="$missing UPM_SERVICE_ACCOUNT_KEY_SECRET"
-          [ -z "$UPM_ORG_ID" ] && missing="$missing UNITY_ORG_ID"
+          [ -z "$UPM_ORG_ID" ] && missing="$missing UPM_ORG_ID"
           if [ -n "$missing" ]; then
-          echo "::error::Missing required secrets:$missing"
-          exit 1
+            echo "::error::Missing required secrets:$missing"
+            exit 1
           fi
 
       - name: Check out repository
@@ -38,13 +39,10 @@ jobs:
         run: |
           package_name="$(jq -r '.name' package.json)"
           package_version="$(jq -r '.version' package.json)"
-
           echo "PACKAGE_NAME=$package_name" >> "$GITHUB_ENV"
           echo "PACKAGE_VERSION=$package_version" >> "$GITHUB_ENV"
+          printf 'Package name: %s\nPackage version: %s\n' "$package_name" "$package_version"
 
-          printf 'Package name: %s\n' "$package_name"
-          printf 'Package version: %s\n' "$package_version"
-          
       - name: Prepare package folder
         run: |
           # Copy checkout to a clean staging dir so we don't mutate the workspace
@@ -74,7 +72,7 @@ jobs:
           UPM_CLI_VERSION="v9.36.0"
           curl -fsSL https://cdn.packages.unity.com/upm-cli/install.sh -o install.sh
           bash install.sh "$UPM_CLI_VERSION"
-          echo "$HOME/.upm/bin" >> "$GITHUB_PATH
+          echo "$HOME/.upm/bin" >> "$GITHUB_PATH"
 
       - name: Verify Unity UPM CLI
         run: upm --version
